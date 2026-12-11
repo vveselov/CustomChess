@@ -3,7 +3,7 @@ const board = $('board');
 const setup = $('setup');
 const promotion = $('promotion');
 const emptyPosition = '8/8/8/8/8/8/8/8 w - - 0 1';
-const names = ['','пешка','конь','слон','ладья','ферзь','король'];
+const names = ['','pawn','knight','bishop','rook','queen','king'];
 const {glyphs} = ChessVision;
 let position = Chess.parse(), selected = -1, flipped = false, history = [];
 let generation = 0, aiTimer, moves = [], result = '', promotionMoves = [];
@@ -11,7 +11,7 @@ let draft, tool = 6, uncertain = new Set(), sourceImage = null, crop, corner;
 let sourceOrientation, sourceTurnEdited;
 
 function pieceName(piece) {
-  return piece ? names[Math.abs(piece)] + (piece > 0 ? ' (белые)' : ' (чёрные)') : 'пусто';
+  return piece ? (piece > 0 ? 'White ' : 'Black ') + names[Math.abs(piece)] : 'empty';
 }
 
 function renderBoard(container, p, reverse, onSquare, editing = false) {
@@ -34,7 +34,7 @@ function renderBoard(container, p, reverse, onSquare, editing = false) {
       [square === inCheck,'in-check'],[editing && uncertain.has(square),'uncertain']
     ]) if (condition) button.classList.add(className);
     button.setAttribute('aria-label',Chess.name(square) + ', ' + pieceName(value) +
-      (editing && uncertain.has(square) ? ', проверьте распознавание' : ''));
+      (editing && uncertain.has(square) ? ', verify detected piece' : ''));
     button.tabIndex = square === Number(focused) || (!keepFocus && i === 0) ? 0 : -1;
     if (value) {
       const piece = document.createElement('span');
@@ -97,13 +97,13 @@ function runComputer() {
 function refresh() {
   moves = Chess.legal(position);
   result = Chess.status(position,moves,history.map(entry => entry.key));
-  const side = position.side === 1 ? 'белых' : 'чёрных';
-  const winner = position.side === 1 ? 'Чёрные' : 'Белые';
-  const endings = {mate:'Мат. '+winner+' победили.',stalemate:'Пат. Ничья.',
-    material:'Ничья — недостаточно фигур для мата.',fifty:'Ничья по правилу 50 ходов.',
-    repeat:'Ничья — троекратное повторение.'};
-  const status = endings[result] || (computerTurn() ? 'Компьютер думает…' :
-    'Ход '+side+(Chess.check(position) ? ' · шах' : ''));
+  const side = position.side === 1 ? 'White' : 'Black';
+  const winner = position.side === 1 ? 'Black' : 'White';
+  const endings = {mate:'Checkmate. '+winner+' wins.',stalemate:'Draw by stalemate.',
+    material:'Draw due to insufficient material.',fifty:'Draw by the 50-move rule.',
+    repeat:'Draw by threefold repetition.'};
+  const status = endings[result] || (computerTurn() ? 'Computer is thinking…' :
+    side+' to move'+(Chess.check(position) ? ' · in check' : ''));
   if ($('status').textContent !== status) $('status').textContent = status;
   $('undo').disabled = !history.length;
   renderBoard(board,position,flipped,chooseSquare);
@@ -170,7 +170,7 @@ function start(p, title) {
 }
 
 $('flip').addEventListener('click', () => { flipped = !flipped; refresh(); });
-$('reset').addEventListener('click', () => start(Chess.parse(),'Новая партия'));
+$('reset').addEventListener('click', () => start(Chess.parse(),'New Game'));
 $('mode').addEventListener('change', () => {
   if ($('mode').value !== 'solo') flipped = $('mode').value === 'black';
   selected = -1;
@@ -234,12 +234,12 @@ function openSetup(image) {
   corner = null;
   sourceOrientation = undefined;
   sourceTurnEdited = false;
-  $('setup-title').textContent = image ? 'Проверка распознавания' : 'Ручная расстановка';
+  $('setup-title').textContent = image ? 'Review Imported Position' : 'Manual Position Setup';
   $('source').hidden = !image;
   $('copy-current').hidden = Boolean(image);
   $('source-flip').checked = false;
   $('setup-error').textContent = '';
-  $('scan-status').textContent = 'Выберите фигуру и нажмите на клетку.';
+  $('scan-status').textContent = 'Choose a piece and select a square.';
   uncertain.clear();
   selectPiece(6);
   draft = Chess.parse(emptyPosition);
@@ -290,8 +290,8 @@ function scan() {
   uncertain = new Set(output.uncertain);
   $('setup-error').textContent = '';
   $('scan-status').textContent = output.board.some(Boolean)
-    ? 'Сверьте фигуры и очередь хода.' + (uncertain.size ? ' Рамками отмечены сомнительные клетки.' : '')
-    : 'Фигуры не обнаружены. Уточните рамку или расставьте фигуры вручную.';
+    ? 'Verify the pieces and the side to move.' + (uncertain.size ? ' Check the highlighted squares.' : '')
+    : 'No pieces detected. Adjust the grid or place the pieces manually.';
   renderSetup();
 }
 
@@ -304,7 +304,7 @@ $('preview').addEventListener('click', event => {
   if (w >= 32 && h >= 32) {
     crop = {x:Math.min(point.x,corner.x),y:Math.min(point.y,corner.y),w,h};
     scan();
-  } else $('setup-error').textContent = 'Отметьте два противоположных угла доски.';
+  } else $('setup-error').textContent = 'Select two opposite corners of the board.';
   corner = null;
   drawPreview();
 });
@@ -322,7 +322,7 @@ async function loadImage(file) {
   } catch {
     if (request === imageRequest) {
       openSetup(null);
-      $('setup-error').textContent = 'Не удалось открыть изображение. Выберите пригодный для просмотра файл PNG, JPEG или WebP.';
+      $('setup-error').textContent = 'Could not open the image. Try a PNG, JPEG, or WebP file.';
     }
   } finally {
     URL.revokeObjectURL(url);
@@ -379,7 +379,7 @@ $('setup-form').addEventListener('submit', event => {
     const next = Chess.parse($('fen').value);
     Chess.validate(next);
     setup.close();
-    start(next,sourceImage ? 'Загруженная позиция' : 'Своя позиция');
+    start(next,sourceImage ? 'Imported Position' : 'Custom Position');
   } catch (error) { $('setup-error').textContent = error.message; }
 });
 setup.querySelector('.close').addEventListener('click', () => setup.close());

@@ -1,73 +1,73 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171916">
-  <title>64 клетки — шахматы</title>
+  <title>64 Squares | Chess</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="chess.js"></script>
   <script defer src="vision.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
-  <header class="top"><a href="./index.html" class="brand"><span>♞</span> 64 клетки</a><span class="tag">Шахматная мастерская</span></header>
+  <header class="top"><a href="./index.html" class="brand"><span>♞</span> 64 Squares</a><span class="tag">Chess Workshop</span></header>
   <main>
-    <section class="intro"><h1>Шахматы<span>.</span></h1><p>Загрузите задачу с картинки, расставьте фигуры или начните новую партию.</p></section>
+    <section class="intro"><h1>Chess<span>.</span></h1><p>Import a puzzle from an image, set up a position, or start a new game.</p></section>
     <div class="workspace">
-      <section class="board-panel" aria-label="Игровая доска">
-        <div class="board-header"><h2 id="board-title">Новая партия</h2><button id="flip" type="button" title="Перевернуть доску" aria-label="Перевернуть доску">⇅</button></div>
-        <div id="board" class="board" aria-label="Шахматная доска"></div>
-        <div class="board-footer"><span id="status" role="status"></span><button id="undo" type="button">↶ Отменить ход</button></div>
+      <section class="board-panel" aria-label="Game board">
+        <div class="board-header"><h2 id="board-title">New Game</h2><button id="flip" type="button" title="Flip the board" aria-label="Flip the board">⇅</button></div>
+        <div id="board" class="board" aria-label="Chessboard"></div>
+        <div class="board-footer"><span id="status" role="status"></span><button id="undo" type="button">↶ Undo Move</button></div>
       </section>
       <aside>
         <section class="card import">
-          <h2>Шахматная позиция</h2>
-          <p>Выберите скриншот или фото шахматной диаграммы.</p>
-          <label class="upload" id="drop"><span aria-hidden="true">↑</span> Выбрать изображение<input type="file" id="image" accept="image/*"></label>
-          <button id="edit" class="secondary" type="button">Расставить фигуры вручную</button>
+          <h2>Chess Position</h2>
+          <p>Choose a screenshot or photo of a chess diagram.</p>
+          <label class="upload" id="drop"><span aria-hidden="true">↑</span> Choose Image<input type="file" id="image" accept="image/*"></label>
+          <button id="edit" class="secondary" type="button">Set Up Position Manually</button>
         </section>
         <section class="card game">
-          <h2>Режим игры</h2>
-          <label for="mode" class="field">Соперник</label>
-          <select id="mode"><option value="solo">Самостоятельный разбор</option><option value="white">Компьютер · я за белых</option><option value="black">Компьютер · я за чёрных</option></select>
-          <button id="reset" class="secondary" type="button">Новая партия</button>
+          <h2>Game Mode</h2>
+          <label for="mode" class="field">Opponent</label>
+          <select id="mode"><option value="solo">Analyze Both Sides</option><option value="white">Play as White vs. Computer</option><option value="black">Play as Black vs. Computer</option></select>
+          <button id="reset" class="secondary" type="button">New Game</button>
         </section>
         <section class="card history">
-          <h2>Ходы</h2><p id="no-moves">Здесь появятся ходы партии.</p><ol id="moves"></ol>
+          <h2>Moves</h2><p id="no-moves">No moves yet.</p><ol id="moves"></ol>
         </section>
       </aside>
     </div>
   </main>
   <dialog id="setup" aria-labelledby="setup-title">
     <form id="setup-form">
-      <header class="dialog-head"><h2 id="setup-title">Подготовка позиции</h2><button type="button" class="close" aria-label="Закрыть">×</button></header>
+      <header class="dialog-head"><h2 id="setup-title">Set Up Position</h2><button type="button" class="close" aria-label="Close">×</button></header>
       <div class="setup-layout">
         <section id="source" hidden>
-          <p>Отметьте верхний левый и нижний правый углы доски, если рамка не совпадает с изображением.</p>
-          <canvas id="preview" aria-label="Изображение с рамкой шахматной доски"></canvas>
-          <div class="source-actions"><label><input id="source-flip" type="checkbox"> Чёрные снизу</label><button id="scan" type="button">Распознать</button></div>
+          <p>If the grid is misaligned, mark the top-left and bottom-right corners of the board.</p>
+          <canvas id="preview" aria-label="Source image with chessboard grid"></canvas>
+          <div class="source-actions"><label><input id="source-flip" type="checkbox"> Black at Bottom</label><button id="scan" type="button">Scan Image</button></div>
         </section>
         <section>
-          <p id="scan-status" role="status">Выберите фигуру и нажмите на клетку.</p>
-          <div id="setup-board" class="board" aria-label="Доска для расстановки"></div>
-          <div id="palette" aria-label="Фигуры для расстановки">
-            <div id="white-pieces" role="group" aria-label="Белые фигуры"></div>
-            <div id="black-pieces" role="group" aria-label="Чёрные фигуры"></div>
-            <button id="erase" type="button" aria-pressed="false">Убрать фигуру</button>
+          <p id="scan-status" role="status">Choose a piece and select a square.</p>
+          <div id="setup-board" class="board" aria-label="Position editor board"></div>
+          <div id="palette" aria-label="Piece palette">
+            <div id="white-pieces" role="group" aria-label="White pieces"></div>
+            <div id="black-pieces" role="group" aria-label="Black pieces"></div>
+            <button id="erase" type="button" aria-pressed="false">Remove Piece</button>
           </div>
           <div class="setup-actions">
-            <label for="turn">Ходят</label><select id="turn"><option value="w">Белые</option><option value="b">Чёрные</option></select>
-            <button id="copy-current" type="button">Взять позицию партии</button>
-            <button id="clear" type="button">Очистить</button>
+            <label for="turn">Side to Move</label><select id="turn"><option value="w">White</option><option value="b">Black</option></select>
+            <button id="copy-current" type="button">Use Current Position</button>
+            <button id="clear" type="button">Clear Board</button>
           </div>
         </section>
       </div>
-      <details><summary>Позиция в формате FEN</summary><div class="fen-row"><input id="fen" type="text" aria-label="Позиция в формате FEN" spellcheck="false"><button id="apply-fen" type="button">Применить</button></div></details>
+      <details><summary>Position in FEN</summary><div class="fen-row"><input id="fen" type="text" aria-label="Position in FEN" spellcheck="false"><button id="apply-fen" type="button">Apply</button></div></details>
       <p id="setup-error" class="error" role="alert"></p>
-      <button class="primary" type="submit">Играть с этой позиции</button>
+      <button class="primary" type="submit">Play This Position</button>
     </form>
   </dialog>
-  <dialog id="promotion"><h2>Превращение пешки</h2><div id="promotion-options"></div><button type="button" class="close">Отмена</button></dialog>
+  <dialog id="promotion"><h2>Pawn Promotion</h2><div id="promotion-options"></div><button type="button" class="close">Cancel</button></dialog>
 </body>
 </html>

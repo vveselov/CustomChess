@@ -1,21 +1,21 @@
-# 64 клетки
+# 64 Squares
 
-Локальное шахматное приложение на JavaScript. Откройте `index.html` в браузере. Установка зависимостей и подключение к интернету не нужны.
+[Play 64 Squares online](https://vveselov.github.io/CustomChess/), or open `index.html` in a browser to play locally. The JavaScript app needs no installation and can run offline.
 
-## Ручная расстановка
+## Manual position setup
 
-Нажмите **Расставить фигуры вручную**, чтобы открыть пустую доску. Выберите белую или чёрную фигуру в палитре и нажмите на нужную клетку. Можно также взять расстановку из текущей партии. Чтобы освободить клетку, выберите **Убрать фигуру**, щёлкните по клетке правой кнопкой мыши или нажмите Delete на выбранной клетке. Укажите, кто ходит, и нажмите **Играть с этой позиции**.
+Select **Set Up Position Manually** to open an empty board. Choose a white or black piece from the palette and select a square. **Use Current Position** copies the position from the current game. To clear a square, choose **Remove Piece**, right-click the square, or press **Delete** while it has focus. Choose the side to move and select **Play This Position**.
 
-## Задача с изображения
+## Import a puzzle from an image
 
-1. Нажмите **Выбрать изображение** или перетащите файл в область загрузки.
-2. Если сетка смещена, нажмите на два противоположных угла доски. Программа оценивает ориентацию по расстановке. При необходимости исправьте её флажком **Чёрные снизу**.
-3. Сверьте всю расстановку с оригиналом. Нажмите на фигуру в палитре, затем на клетку, чтобы исправить её. Кнопка **⌫** убирает фигуру.
-4. Укажите, кто ходит. При необходимости откройте поле FEN и задайте права на рокировку и взятие на проходе.
-5. Нажмите **Играть с этой позиции**.
+1. Select **Choose Image** or drag an image onto the upload area.
+2. If the grid is misaligned, mark two opposite corners of the board. The app estimates the board's orientation from the piece placement. Use **Black at Bottom** to correct it if needed.
+3. Check every piece against the source image. To make a correction, choose a piece from the palette and select its square. Use **Remove Piece** to clear a square.
+4. Choose the side to move. To set castling rights or an en passant square, expand **Position in FEN** and edit the FEN.
+5. Select **Play This Position**.
 
-Распознавание сопоставляет силуэты фигур с шаблонами в браузере и пропускает ярко-красные пометки. Лучше подходят чёткие диаграммы, снятые прямо, с ровными клетками. Точность зависит от стиля фигур, контраста и границ обрезки. Если один король под шахом, программа предлагает ход его стороне. Очередь хода и права на специальные ходы можно задать вручную. При правке расстановки права на рокировку и взятие на проходе сбрасываются.
+The app recognizes pieces by comparing silhouettes in the browser and ignores bright red markings. Clear, straight-on diagrams with even squares work best. Accuracy depends on the piece design, contrast, and crop. When exactly one king is in check, the app suggests that side to move. Changing the piece placement clears castling rights and the en passant square.
 
-## Игра
+## Play
 
-В режиме самостоятельного разбора можно ходить за обе стороны. Для игры с компьютером выберите свой цвет в списке **Соперник**. Компьютер подбирает ход локальным поиском. Кнопка **Новая партия** возвращает исходную расстановку. Приложение применяет ничью при троекратном повторении и по правилу 50 ходов автоматически.
+Choose **Analyze Both Sides** to make moves for both colors. To play against the computer, choose your color under **Opponent**. The computer searches for its moves locally. **New Game** restores the starting position. The app automatically draws the game by threefold repetition or the 50-move rule.

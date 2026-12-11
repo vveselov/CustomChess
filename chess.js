@@ -17,13 +17,13 @@
     if (fields.length > 6 || rows.length !== 8 || !/^[wb]$/.test(turn) || !/^(?:K?Q?k?q?|-)$/.test(rights) ||
         !/^(?:[a-h][36]|-)$/.test(target) || !/^\d+$/.test(half) || !/^[1-9]\d*$/.test(full) ||
         !Number.isSafeInteger(Number(half)) || !Number.isSafeInteger(Number(full))) {
-      throw Error('Некорректная запись FEN.');
+      throw Error('Invalid FEN.');
     }
     const b = rows.flatMap(row => {
-      if (!/^[1-8pnbrqkPNBRQK]+$/.test(row)) throw Error('Некорректная строка доски.');
+      if (!/^[1-8pnbrqkPNBRQK]+$/.test(row)) throw Error('Invalid rank in FEN.');
       const expanded = [...row].flatMap(c => /[1-8]/.test(c) ? Array(Number(c)).fill(0) :
         [(c === c.toUpperCase() ? 1 : -1) * (TYPES.indexOf(c.toLowerCase()) + 1)]);
-      if (expanded.length !== 8) throw Error('В каждой строке должно быть восемь клеток.');
+      if (expanded.length !== 8) throw Error('Each rank must contain eight squares.');
       return expanded;
     });
     return { b, side: turn === 'w' ? 1 : -1, rights: rights.replace('-', ''), ep: index(target), half: Number(half), full: Number(full) };
@@ -61,16 +61,16 @@
 
   function validate(p) {
     for (const side of [1,-1]) {
-      if (p.b.filter(n => n === side*6).length !== 1) throw Error('Поставьте по одному королю каждого цвета.');
-      if (p.b.filter(n => n === side).length > 8 || p.b.filter(n => n*side > 0).length > 16) throw Error('Слишком много фигур одного цвета.');
+      if (p.b.filter(n => n === side*6).length !== 1) throw Error('Place exactly one king of each color.');
+      if (p.b.filter(n => n === side).length > 8 || p.b.filter(n => n*side > 0).length > 16) throw Error('Too many pieces of one color.');
     }
-    if ([...p.b.slice(0,8), ...p.b.slice(56)].some(n => Math.abs(n) === 1)) throw Error('Пешка не может стоять на первой или восьмой горизонтали.');
-    if (check(p, -p.side)) throw Error('Король стороны, которая только что ходила, под шахом. Проверьте позицию и очередь хода.');
+    if ([...p.b.slice(0,8), ...p.b.slice(56)].some(n => Math.abs(n) === 1)) throw Error('Pawns cannot occupy the first or eighth rank.');
+    if (check(p, -p.side)) throw Error('The side that just moved is in check. Verify the position and the side to move.');
     for (const [right, king, rook, side] of [['K',60,63,1],['Q',60,56,1],['k',4,7,-1],['q',4,0,-1]]) {
-      if (p.rights.includes(right) && (p.b[king] !== side*6 || p.b[rook] !== side*4)) throw Error('Фигуры не позволяют указанную рокировку.');
+      if (p.rights.includes(right) && (p.b[king] !== side*6 || p.b[rook] !== side*4)) throw Error('The castling rights do not match the placement of the kings and rooks.');
     }
     if (p.ep >= 0 && (p.b[p.ep] || p.b[p.ep+8*p.side] !== -p.side || p.b[p.ep-8*p.side] ||
-        (p.ep >> 3) !== (p.side === 1 ? 2 : 5))) throw Error('Некорректная клетка взятия на проходе.');
+        (p.ep >> 3) !== (p.side === 1 ? 2 : 5))) throw Error('Invalid en passant square.');
   }
 
   function pseudo(p) {
