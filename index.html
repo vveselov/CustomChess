@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171916">
   <title data-i18n="pageTitle">64 Squares | Chess</title>
+  <link rel="canonical" href="https://vveselov.github.io/CustomChess/">
   <link rel="stylesheet" href="style.css">
   <script defer src="chess.js"></script>
   <script defer src="vision.js"></script>
@@ -26,7 +27,14 @@
     <section class="intro"><h1><span data-i18n="chess">Chess</span><span class="accent">.</span></h1><p data-i18n="intro">Import a puzzle from an image, set up a position, or start a new game.</p></section>
     <div class="workspace">
       <section class="board-panel" aria-label="Game board" data-i18n-label="gameBoard">
-        <div class="board-header"><h2 id="board-title" data-i18n="newGame">New Game</h2><button id="flip" type="button" title="Flip the board" aria-label="Flip the board" data-i18n-title="flipBoard" data-i18n-label="flipBoard">⇅</button></div>
+        <div class="board-header">
+          <h2 id="board-title" data-i18n="newGame">New Game</h2>
+          <div class="board-actions">
+            <button id="share-board" type="button" data-i18n="sharePosition">Share Position</button>
+            <button id="flip" type="button" title="Flip the board" aria-label="Flip the board" data-i18n-title="flipBoard" data-i18n-label="flipBoard">⇅</button>
+          </div>
+        </div>
+        <p id="link-error" class="error" role="alert" hidden></p>
         <div id="board" class="board" aria-label="Chessboard" data-i18n-label="chessboard"></div>
         <div class="board-footer"><span id="status" role="status"></span><button id="undo" type="button" data-i18n="undo">↶ Undo Move</button></div>
       </section>
@@ -79,9 +87,20 @@
       </div>
       <details><summary data-i18n="fen">Position in FEN</summary><div class="fen-row"><input id="fen" type="text" aria-label="Position in FEN" data-i18n-label="fen" spellcheck="false"><button id="apply-fen" type="button" data-i18n="apply">Apply</button></div></details>
       <p id="setup-error" class="error" role="alert"></p>
-      <button class="primary" type="submit" data-i18n="playPosition">Play This Position</button>
+      <div class="dialog-actions">
+        <button class="primary" type="submit" data-i18n="playPosition">Play This Position</button>
+        <button id="share-setup" type="button" data-i18n="sharePosition">Share Position</button>
+      </div>
     </form>
   </dialog>
   <dialog id="promotion" aria-labelledby="promotion-title"><h2 id="promotion-title" data-i18n="promotion">Pawn Promotion</h2><div id="promotion-options"></div><button type="button" class="close" data-i18n="cancel">Cancel</button></dialog>
+  <dialog id="share" aria-labelledby="share-title">
+    <header class="dialog-head"><h2 id="share-title" data-i18n="sharePosition">Share Position</h2><button type="button" class="close" aria-label="Close" data-i18n-label="close">×</button></header>
+    <div class="fen-row">
+      <input id="share-url" type="text" readonly aria-label="Position link" data-i18n-label="positionLink">
+      <button id="copy-link" type="button" class="primary" data-i18n="copyLink">Copy Link</button>
+    </div>
+    <p id="share-status" role="status"></p>
+  </dialog>
 </body>
 </html>

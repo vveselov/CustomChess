@@ -2,9 +2,11 @@ const $ = id => document.getElementById(id);
 const board = $('board');
 const setup = $('setup');
 const promotion = $('promotion');
+const share = $('share');
 const emptyPosition = '8/8/8/8/8/8/8/8 w - - 0 1';
 const {glyphs} = ChessVision;
 const languageKey = 'customchess.language';
+const positionHash = '#fen=';
 let language = 'en';
 let position = Chess.parse(), selected = -1, flipped = false, history = [];
 let generation = 0, aiTimer, moves = [], result = '', promotionMoves = [];
@@ -210,6 +212,10 @@ function start(p, titleKey) {
   position = p;
   history = [];
   selected = -1;
+  $('link-error').hidden = true;
+  if (titleKey !== 'shared' && location.hash.startsWith(positionHash)) {
+    window.history.replaceState(null,'',location.pathname+location.search);
+  }
   setLocalizedText('board-title',titleKey);
   if ($('mode').value !== 'solo') flipped = $('mode').value === 'black';
   refresh();
@@ -418,15 +424,78 @@ $('apply-fen').addEventListener('click', () => {
     renderSetup();
   } catch (error) { setLocalizedText('setup-error',error.code || error.message); }
 });
+
+function setupPosition() {
+  const next = Chess.parse($('fen').value);
+  Chess.validate(next);
+  return next;
+}
+
 $('setup-form').addEventListener('submit', event => {
   event.preventDefault();
   try {
-    const next = Chess.parse($('fen').value);
-    Chess.validate(next);
+    const next = setupPosition();
     setup.close();
     start(next,sourceImage ? 'imported' : 'custom');
   } catch (error) { setLocalizedText('setup-error',error.code || error.message); }
 });
+
+function sharePosition(p) {
+  const base = location.protocol === 'file:' ? document.querySelector('link[rel=canonical]').href : location.href;
+  const url = new URL(base);
+  url.search = '';
+  url.hash = positionHash + encodeURIComponent(Chess.fen(p));
+  const field = $('share-url');
+  field.value = url.href;
+  setLocalizedText('share-status');
+  share.showModal();
+  field.focus();
+  field.select();
+}
+
+function loadSharedPosition() {
+  $('link-error').hidden = true;
+  if (!location.hash.startsWith(positionHash)) return false;
+  let next;
+  try {
+    next = Chess.parse(decodeURIComponent(location.hash.slice(positionHash.length)));
+    Chess.validate(next);
+  } catch {
+    $('link-error').hidden = false;
+    setLocalizedText('link-error','invalidLink');
+    return false;
+  }
+  for (const dialog of [share,promotion,setup]) if (dialog.open) dialog.close();
+  $('mode').value = 'solo';
+  start(next,'shared');
+  return true;
+}
+
+$('share-board').addEventListener('click', () => sharePosition(position));
+$('share-setup').addEventListener('click', () => {
+  try {
+    sharePosition(setupPosition());
+    setLocalizedText('setup-error');
+  } catch (error) { setLocalizedText('setup-error',error.code || error.message); }
+});
+$('copy-link').addEventListener('click', async () => {
+  const field = $('share-url');
+  const url = field.value;
+  let message = 'linkCopied';
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch {
+    message = 'copyManually';
+  }
+  if (!share.open || field.value !== url) return;
+  if (message === 'copyManually') {
+    field.focus();
+    field.select();
+  }
+  setLocalizedText('share-status',message);
+});
+share.querySelector('.close').addEventListener('click', () => share.close());
+window.addEventListener('hashchange',loadSharedPosition);
 setup.querySelector('.close').addEventListener('click', () => setup.close());
 setup.addEventListener('close', runComputer);
 promotion.querySelector('.close').addEventListener('click', () => promotion.close());
@@ -439,4 +508,4 @@ $('language').addEventListener('change', event => {
   applyLanguage(event.target.value);
   try { localStorage.setItem(languageKey,language); } catch { /* Keep the current choice for this visit. */ }
 });
-refresh();
+if (!loadSharedPosition()) refresh();

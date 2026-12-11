@@ -24,6 +24,10 @@ p{color:var(--muted);margin:0;line-height:1.5}
 .board-panel{padding:13px}
 .board-header,.board-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 3px}
 .board-header{margin-bottom:11px}
+.board-actions,.dialog-actions{display:flex;align-items:center;gap:8px}
+.board-actions{flex-shrink:0}
+.dialog-actions{flex-wrap:wrap}
+#share-board{padding:7px 9px;font-size:13px}
 .board-footer{margin-top:11px;min-height:40px;font-size:14px}
 .board-footer button{flex-shrink:0}
 h2{font-size:17px;font-weight:650;margin:0}
@@ -76,6 +80,8 @@ dialog::backdrop{background:#0b0d0acc}
 details summary{cursor:pointer;color:var(--muted);font-size:14px}
 .error{color:#ffad98;margin:8px 0}
 #promotion{width:auto}
+#share{width:min(94vw,520px)}
+#share-status:not(:empty){margin-top:8px;font-size:14px}
 @media(max-width:780px){main{padding:25px 14px}.workspace{grid-template-columns:1fr}.top{padding:0 14px}.board-panel{padding:9px}}
 @media(max-width:520px){.tag{display:none}}
 @media(max-width:380px){.board-footer{font-size:12px}.board-footer button{padding:7px 5px}}

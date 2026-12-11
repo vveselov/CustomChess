@@ -21,3 +21,7 @@ The app recognizes pieces by comparing silhouettes in the browser and ignores br
 ## Play
 
 Choose **Analyze Both Sides** to make moves for both colors. To play against the computer, choose your color under **Opponent**. The computer searches for its moves locally. **New Game** restores the starting position. The app automatically draws the game by threefold repetition or the 50-move rule.
+
+## Share a position
+
+Select **Share Position** above the board or in the position editor, then select **Copy Link**. The link opens a new game with the same piece placement, side to move, castling rights, and en passant square. Sharing a position begins a fresh move history.
