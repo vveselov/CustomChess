@@ -24,4 +24,4 @@ Choose **Analyze Both Sides** to make moves for both colors. To play against the
 
 ## Share a position
 
-Select **Share Position** above the board or in the position editor, then select **Copy Link**. The link opens a new game with the same piece placement, side to move, castling rights, and en passant square. Sharing a position begins a fresh move history.
+Select **Share** above the board or in the position editor, then select **Copy Link**. The link opens a new game with the same piece placement, side to move, castling rights, and en passant square. Sharing a position begins a fresh move history.

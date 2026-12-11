@@ -30,7 +30,7 @@
         <div class="board-header">
           <h2 id="board-title" data-i18n="newGame">New Game</h2>
           <div class="board-actions">
-            <button id="share-board" type="button" data-i18n="sharePosition">Share Position</button>
+            <button id="share-board" type="button" data-i18n="share">Share</button>
             <button id="flip" type="button" title="Flip the board" aria-label="Flip the board" data-i18n-title="flipBoard" data-i18n-label="flipBoard">⇅</button>
           </div>
         </div>
@@ -89,13 +89,13 @@
       <p id="setup-error" class="error" role="alert"></p>
       <div class="dialog-actions">
         <button class="primary" type="submit" data-i18n="playPosition">Play This Position</button>
-        <button id="share-setup" type="button" data-i18n="sharePosition">Share Position</button>
+        <button id="share-setup" type="button" data-i18n="share">Share</button>
       </div>
     </form>
   </dialog>
   <dialog id="promotion" aria-labelledby="promotion-title"><h2 id="promotion-title" data-i18n="promotion">Pawn Promotion</h2><div id="promotion-options"></div><button type="button" class="close" data-i18n="cancel">Cancel</button></dialog>
   <dialog id="share" aria-labelledby="share-title">
-    <header class="dialog-head"><h2 id="share-title" data-i18n="sharePosition">Share Position</h2><button type="button" class="close" aria-label="Close" data-i18n-label="close">×</button></header>
+    <header class="dialog-head"><h2 id="share-title" data-i18n="positionLink">Position Link</h2><button type="button" class="close" aria-label="Close" data-i18n-label="close">×</button></header>
     <div class="fen-row">
       <input id="share-url" type="text" readonly aria-label="Position link" data-i18n-label="positionLink">
       <button id="copy-link" type="button" class="primary" data-i18n="copyLink">Copy Link</button>
