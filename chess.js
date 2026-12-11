@@ -9,6 +9,7 @@
   const inside = (x,y) => x >= 0 && x < 8 && y >= 0 && y < 8;
   const name = i => i < 0 ? '-' : 'abcdefgh'[i % 8] + (8 - (i >> 3));
   const index = s => s === '-' ? -1 : 'abcdefgh'.indexOf(s[0]) + (8 - Number(s[1])) * 8;
+  const inputError = (code,message) => Object.assign(new Error(message),{code});
 
   function parse(fen = START) {
     const fields = fen.trim().split(/\s+/);
@@ -17,13 +18,13 @@
     if (fields.length > 6 || rows.length !== 8 || !/^[wb]$/.test(turn) || !/^(?:K?Q?k?q?|-)$/.test(rights) ||
         !/^(?:[a-h][36]|-)$/.test(target) || !/^\d+$/.test(half) || !/^[1-9]\d*$/.test(full) ||
         !Number.isSafeInteger(Number(half)) || !Number.isSafeInteger(Number(full))) {
-      throw Error('Invalid FEN.');
+      throw inputError('invalidFen','Invalid FEN.');
     }
     const b = rows.flatMap(row => {
-      if (!/^[1-8pnbrqkPNBRQK]+$/.test(row)) throw Error('Invalid rank in FEN.');
+      if (!/^[1-8pnbrqkPNBRQK]+$/.test(row)) throw inputError('invalidRank','Invalid rank in FEN.');
       const expanded = [...row].flatMap(c => /[1-8]/.test(c) ? Array(Number(c)).fill(0) :
         [(c === c.toUpperCase() ? 1 : -1) * (TYPES.indexOf(c.toLowerCase()) + 1)]);
-      if (expanded.length !== 8) throw Error('Each rank must contain eight squares.');
+      if (expanded.length !== 8) throw inputError('rankLength','Each rank must contain eight squares.');
       return expanded;
     });
     return { b, side: turn === 'w' ? 1 : -1, rights: rights.replace('-', ''), ep: index(target), half: Number(half), full: Number(full) };
@@ -61,16 +62,16 @@
 
   function validate(p) {
     for (const side of [1,-1]) {
-      if (p.b.filter(n => n === side*6).length !== 1) throw Error('Place exactly one king of each color.');
-      if (p.b.filter(n => n === side).length > 8 || p.b.filter(n => n*side > 0).length > 16) throw Error('Too many pieces of one color.');
+      if (p.b.filter(n => n === side*6).length !== 1) throw inputError('kings','Place exactly one king of each color.');
+      if (p.b.filter(n => n === side).length > 8 || p.b.filter(n => n*side > 0).length > 16) throw inputError('tooManyPieces','Too many pieces of one color.');
     }
-    if ([...p.b.slice(0,8), ...p.b.slice(56)].some(n => Math.abs(n) === 1)) throw Error('Pawns cannot occupy the first or eighth rank.');
-    if (check(p, -p.side)) throw Error('The side that just moved is in check. Verify the position and the side to move.');
+    if ([...p.b.slice(0,8), ...p.b.slice(56)].some(n => Math.abs(n) === 1)) throw inputError('pawnRank','Pawns cannot occupy the first or eighth rank.');
+    if (check(p, -p.side)) throw inputError('wrongTurn','The side that just moved is in check. Verify the position and the side to move.');
     for (const [right, king, rook, side] of [['K',60,63,1],['Q',60,56,1],['k',4,7,-1],['q',4,0,-1]]) {
-      if (p.rights.includes(right) && (p.b[king] !== side*6 || p.b[rook] !== side*4)) throw Error('The castling rights do not match the placement of the kings and rooks.');
+      if (p.rights.includes(right) && (p.b[king] !== side*6 || p.b[rook] !== side*4)) throw inputError('castling','The castling rights do not match the placement of the kings and rooks.');
     }
     if (p.ep >= 0 && (p.b[p.ep] || p.b[p.ep+8*p.side] !== -p.side || p.b[p.ep-8*p.side] ||
-        (p.ep >> 3) !== (p.side === 1 ? 2 : 5))) throw Error('Invalid en passant square.');
+        (p.ep >> 3) !== (p.side === 1 ? 2 : 5))) throw inputError('enPassant','Invalid en passant square.');
   }
 
   function pseudo(p) {

@@ -3,15 +3,56 @@ const board = $('board');
 const setup = $('setup');
 const promotion = $('promotion');
 const emptyPosition = '8/8/8/8/8/8/8/8 w - - 0 1';
-const names = ['','pawn','knight','bishop','rook','queen','king'];
 const {glyphs} = ChessVision;
+const languageKey = 'customchess.language';
+let language = 'en';
 let position = Chess.parse(), selected = -1, flipped = false, history = [];
 let generation = 0, aiTimer, moves = [], result = '', promotionMoves = [];
 let draft, tool = 6, uncertain = new Set(), sourceImage = null, crop, corner;
 let sourceOrientation, sourceTurnEdited;
 
+function localText(key) {
+  return translations[language][key] ?? key;
+}
+
+function setLocalizedText(id,key = '') {
+  const element = $(id);
+  element.dataset.i18n = key;
+  element.textContent = localText(key);
+}
+
 function pieceName(piece) {
-  return piece ? (piece > 0 ? 'White ' : 'Black ') + names[Math.abs(piece)] : 'empty';
+  return piece ? translations[language].pieces[piece > 0 ? 'white' : 'black'][Math.abs(piece)-1] : localText('empty');
+}
+
+function labelSquare(button,square,p,editing) {
+  const warning = editing && uncertain.has(square) ? ', ' + localText('verifyPiece') : '';
+  button.setAttribute('aria-label',Chess.name(square) + ', ' + pieceName(p.b[square]) + warning);
+}
+
+function labelPieceButton(button) {
+  const label = pieceName(Number(button.dataset.labeledPiece));
+  button.setAttribute('aria-label',label);
+  button.title = label;
+}
+
+function applyLanguage(value) {
+  language = value === 'ru' ? 'ru' : 'en';
+  document.documentElement.lang = language;
+  $('language').value = language;
+  for (const element of document.querySelectorAll('[data-i18n]')) {
+    element.textContent = localText(element.dataset.i18n);
+  }
+  for (const element of document.querySelectorAll('[data-i18n-label]')) {
+    element.setAttribute('aria-label',localText(element.dataset.i18nLabel));
+  }
+  for (const element of document.querySelectorAll('[data-i18n-title]')) {
+    element.title = localText(element.dataset.i18nTitle);
+  }
+  for (const button of document.querySelectorAll('[data-labeled-piece]')) labelPieceButton(button);
+  for (const button of board.children) labelSquare(button,Number(button.dataset.square),position,false);
+  for (const button of $('setup-board').children) labelSquare(button,Number(button.dataset.square),draft,true);
+  renderStatus();
 }
 
 function renderBoard(container, p, reverse, onSquare, editing = false) {
@@ -33,8 +74,7 @@ function renderBoard(container, p, reverse, onSquare, editing = false) {
       [!editing && square === selected,'selected'],[last && (last.from === square || last.to === square),'last'],
       [square === inCheck,'in-check'],[editing && uncertain.has(square),'uncertain']
     ]) if (condition) button.classList.add(className);
-    button.setAttribute('aria-label',Chess.name(square) + ', ' + pieceName(value) +
-      (editing && uncertain.has(square) ? ', verify detected piece' : ''));
+    labelSquare(button,square,p,editing);
     button.tabIndex = square === Number(focused) || (!keepFocus && i === 0) ? 0 : -1;
     if (value) {
       const piece = document.createElement('span');
@@ -94,17 +134,23 @@ function runComputer() {
   },100);
 }
 
+function renderStatus() {
+  let status;
+  if (result === 'mate') {
+    status = localText(position.side === 1 ? 'blackWins' : 'whiteWins');
+  } else if (result || computerTurn()) {
+    status = localText(result || 'thinking');
+  } else {
+    status = localText(position.side === 1 ? 'whiteToMove' : 'blackToMove');
+    if (Chess.check(position)) status += ' · ' + localText('inCheck');
+  }
+  if ($('status').textContent !== status) $('status').textContent = status;
+}
+
 function refresh() {
   moves = Chess.legal(position);
   result = Chess.status(position,moves,history.map(entry => entry.key));
-  const side = position.side === 1 ? 'White' : 'Black';
-  const winner = position.side === 1 ? 'Black' : 'White';
-  const endings = {mate:'Checkmate. '+winner+' wins.',stalemate:'Draw by stalemate.',
-    material:'Draw due to insufficient material.',fifty:'Draw by the 50-move rule.',
-    repeat:'Draw by threefold repetition.'};
-  const status = endings[result] || (computerTurn() ? 'Computer is thinking…' :
-    side+' to move'+(Chess.check(position) ? ' · in check' : ''));
-  if ($('status').textContent !== status) $('status').textContent = status;
+  renderStatus();
   $('undo').disabled = !history.length;
   renderBoard(board,position,flipped,chooseSquare);
   const list = $('moves');
@@ -143,7 +189,8 @@ function chooseSquare(square) {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = glyphs[m.promotion];
-      button.setAttribute('aria-label',names[m.promotion]);
+      button.dataset.labeledPiece = position.side*m.promotion;
+      labelPieceButton(button);
       button.addEventListener('click', () => {
         if (!promotionMoves.includes(m)) return;
         promotion.close();
@@ -159,18 +206,18 @@ function chooseSquare(square) {
   refresh();
 }
 
-function start(p, title) {
+function start(p, titleKey) {
   position = p;
   history = [];
   selected = -1;
-  $('board-title').textContent = title;
+  setLocalizedText('board-title',titleKey);
   if ($('mode').value !== 'solo') flipped = $('mode').value === 'black';
   refresh();
   runComputer();
 }
 
 $('flip').addEventListener('click', () => { flipped = !flipped; refresh(); });
-$('reset').addEventListener('click', () => start(Chess.parse(),'New Game'));
+$('reset').addEventListener('click', () => start(Chess.parse(),'newGame'));
 $('mode').addEventListener('change', () => {
   if ($('mode').value !== 'solo') flipped = $('mode').value === 'black';
   selected = -1;
@@ -194,7 +241,7 @@ function placePiece(square,piece) {
     draft.half = 0;
   }
   uncertain.delete(square);
-  $('setup-error').textContent = '';
+  setLocalizedText('setup-error');
   renderSetup();
 }
 
@@ -218,8 +265,7 @@ for (const side of [1,-1]) {
     button.type = 'button';
     button.dataset.piece = value;
     button.textContent = glyphs[type];
-    button.title = pieceName(value);
-    button.setAttribute('aria-label',button.title);
+    button.dataset.labeledPiece = value;
     button.addEventListener('click', () => selectPiece(value));
     $(side > 0 ? 'white-pieces' : 'black-pieces').append(button);
   }
@@ -234,12 +280,12 @@ function openSetup(image) {
   corner = null;
   sourceOrientation = undefined;
   sourceTurnEdited = false;
-  $('setup-title').textContent = image ? 'Review Imported Position' : 'Manual Position Setup';
+  setLocalizedText('setup-title',image ? 'reviewImport' : 'manualTitle');
   $('source').hidden = !image;
   $('copy-current').hidden = Boolean(image);
   $('source-flip').checked = false;
-  $('setup-error').textContent = '';
-  $('scan-status').textContent = 'Choose a piece and select a square.';
+  setLocalizedText('setup-error');
+  setLocalizedText('scan-status','placePiece');
   uncertain.clear();
   selectPiece(6);
   draft = Chess.parse(emptyPosition);
@@ -288,10 +334,9 @@ function scan() {
         Chess.check(draft,-1) && !Chess.check(draft,1)) draft.side = -1;
   }
   uncertain = new Set(output.uncertain);
-  $('setup-error').textContent = '';
-  $('scan-status').textContent = output.board.some(Boolean)
-    ? 'Verify the pieces and the side to move.' + (uncertain.size ? ' Check the highlighted squares.' : '')
-    : 'No pieces detected. Adjust the grid or place the pieces manually.';
+  setLocalizedText('setup-error');
+  const reviewKey = uncertain.size ? 'reviewUncertain' : 'reviewPosition';
+  setLocalizedText('scan-status',output.board.some(Boolean) ? reviewKey : 'noPieces');
   renderSetup();
 }
 
@@ -304,7 +349,7 @@ $('preview').addEventListener('click', event => {
   if (w >= 32 && h >= 32) {
     crop = {x:Math.min(point.x,corner.x),y:Math.min(point.y,corner.y),w,h};
     scan();
-  } else $('setup-error').textContent = 'Select two opposite corners of the board.';
+  } else setLocalizedText('setup-error','selectCorners');
   corner = null;
   drawPreview();
 });
@@ -322,7 +367,7 @@ async function loadImage(file) {
   } catch {
     if (request === imageRequest) {
       openSetup(null);
-      $('setup-error').textContent = 'Could not open the image. Try a PNG, JPEG, or WebP file.';
+      setLocalizedText('setup-error','invalidImage');
     }
   } finally {
     URL.revokeObjectURL(url);
@@ -350,28 +395,28 @@ $('turn').addEventListener('change', event => {
   sourceTurnEdited = true;
   draft.side = event.target.value === 'w' ? 1 : -1;
   if (draft.ep >= 0 && (draft.ep >> 3) !== (draft.side === 1 ? 2 : 5)) draft.ep = -1;
-  $('setup-error').textContent = '';
+  setLocalizedText('setup-error');
   renderSetup();
 });
 $('copy-current').addEventListener('click', () => {
   draft = Chess.parse(Chess.fen(position));
   uncertain.clear();
-  $('setup-error').textContent = '';
+  setLocalizedText('setup-error');
   renderSetup();
 });
 $('clear').addEventListener('click', () => {
   draft = {...Chess.parse(emptyPosition),side:draft.side};
   uncertain.clear();
-  $('setup-error').textContent = '';
+  setLocalizedText('setup-error');
   renderSetup();
 });
 $('apply-fen').addEventListener('click', () => {
   try {
     draft = Chess.parse($('fen').value);
     uncertain.clear();
-    $('setup-error').textContent = '';
+    setLocalizedText('setup-error');
     renderSetup();
-  } catch (error) { $('setup-error').textContent = error.message; }
+  } catch (error) { setLocalizedText('setup-error',error.code || error.message); }
 });
 $('setup-form').addEventListener('submit', event => {
   event.preventDefault();
@@ -379,11 +424,19 @@ $('setup-form').addEventListener('submit', event => {
     const next = Chess.parse($('fen').value);
     Chess.validate(next);
     setup.close();
-    start(next,sourceImage ? 'Imported Position' : 'Custom Position');
-  } catch (error) { $('setup-error').textContent = error.message; }
+    start(next,sourceImage ? 'imported' : 'custom');
+  } catch (error) { setLocalizedText('setup-error',error.code || error.message); }
 });
 setup.querySelector('.close').addEventListener('click', () => setup.close());
 setup.addEventListener('close', runComputer);
 promotion.querySelector('.close').addEventListener('click', () => promotion.close());
 promotion.addEventListener('close', () => { promotionMoves = []; });
+
+let savedLanguage;
+try { savedLanguage = localStorage.getItem(languageKey); } catch { /* The page may block storage. */ }
+applyLanguage(savedLanguage);
+$('language').addEventListener('change', event => {
+  applyLanguage(event.target.value);
+  try { localStorage.setItem(languageKey,language); } catch { /* Keep the current choice for this visit. */ }
+});
 refresh();

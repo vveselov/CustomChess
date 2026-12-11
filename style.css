@@ -10,8 +10,10 @@ button:disabled{opacity:.42;cursor:default}
 [hidden]{display:none!important}
 .top{height:65px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100vw - 1120px)/2))}
 .brand{font-weight:750;color:var(--text);text-decoration:none;display:flex;gap:10px;align-items:center;white-space:nowrap}
-.brand span,.intro h1 span{color:var(--accent)}
-.brand span{font-size:30px;line-height:1}
+.brand-icon,.accent{color:var(--accent)}
+.brand-icon{font-size:30px;line-height:1}
+.top-controls{display:flex;align-items:center;gap:16px}
+#language{font-size:14px}
 .tag{color:var(--muted);font-size:13px}
 main{max-width:1168px;margin:auto;padding:37px 24px 48px}
 .intro{margin-bottom:27px}
@@ -46,7 +48,7 @@ aside{display:grid;gap:14px}
 .card p{font-size:14px}
 .upload,.primary{background:var(--accent);border:1px solid var(--accent);color:#292318;font-weight:700;border-radius:8px;padding:11px 14px}
 .upload{display:block;text-align:center;margin:15px 0 9px;position:relative}
-.upload span{margin-right:5px}
+.upload-icon{margin-right:5px}
 .upload input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 .upload:focus-within,.upload.drag{outline:2px solid var(--accent);outline-offset:3px}
 .field{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
@@ -75,4 +77,5 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px}
 .error{color:#ffad98;margin:8px 0}
 #promotion{width:auto}
 @media(max-width:780px){main{padding:25px 14px}.workspace{grid-template-columns:1fr}.top{padding:0 14px}.board-panel{padding:9px}}
-@media(max-width:380px){.tag{display:none}.board-footer{font-size:12px}.board-footer button{padding:7px 5px}}
+@media(max-width:520px){.tag{display:none}}
+@media(max-width:380px){.board-footer{font-size:12px}.board-footer button{padding:7px 5px}}

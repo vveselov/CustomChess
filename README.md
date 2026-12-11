@@ -2,6 +2,8 @@
 
 [Play 64 Squares online](https://vveselov.github.io/CustomChess/), or open `index.html` in a browser to play locally. The JavaScript app needs no installation and can run offline.
 
+Use the language selector in the header to switch between **English** and **Русский**. The board and move history stay in place, and your browser remembers the choice.
+
 ## Manual position setup
 
 Select **Set Up Position Manually** to open an empty board. Choose a white or black piece from the palette and select a square. **Use Current Position** copies the position from the current game. To clear a square, choose **Remove Piece**, right-click the square, or press **Delete** while it has focus. Choose the side to move and select **Play This Position**.

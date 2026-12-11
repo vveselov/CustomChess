@@ -4,70 +4,84 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171916">
-  <title>64 Squares | Chess</title>
+  <title data-i18n="pageTitle">64 Squares | Chess</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="chess.js"></script>
   <script defer src="vision.js"></script>
+  <script defer src="i18n.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
-  <header class="top"><a href="./index.html" class="brand"><span>♞</span> 64 Squares</a><span class="tag">Chess Workshop</span></header>
+  <header class="top">
+    <a href="./index.html" class="brand"><span class="brand-icon" aria-hidden="true">♞</span><span data-i18n="brand">64 Squares</span></a>
+    <div class="top-controls">
+      <span class="tag" data-i18n="workshop">Chess Workshop</span>
+      <select id="language" aria-label="Interface language" data-i18n-label="language">
+        <option value="en" lang="en">English</option>
+        <option value="ru" lang="ru">Русский</option>
+      </select>
+    </div>
+  </header>
   <main>
-    <section class="intro"><h1>Chess<span>.</span></h1><p>Import a puzzle from an image, set up a position, or start a new game.</p></section>
+    <section class="intro"><h1><span data-i18n="chess">Chess</span><span class="accent">.</span></h1><p data-i18n="intro">Import a puzzle from an image, set up a position, or start a new game.</p></section>
     <div class="workspace">
-      <section class="board-panel" aria-label="Game board">
-        <div class="board-header"><h2 id="board-title">New Game</h2><button id="flip" type="button" title="Flip the board" aria-label="Flip the board">⇅</button></div>
-        <div id="board" class="board" aria-label="Chessboard"></div>
-        <div class="board-footer"><span id="status" role="status"></span><button id="undo" type="button">↶ Undo Move</button></div>
+      <section class="board-panel" aria-label="Game board" data-i18n-label="gameBoard">
+        <div class="board-header"><h2 id="board-title" data-i18n="newGame">New Game</h2><button id="flip" type="button" title="Flip the board" aria-label="Flip the board" data-i18n-title="flipBoard" data-i18n-label="flipBoard">⇅</button></div>
+        <div id="board" class="board" aria-label="Chessboard" data-i18n-label="chessboard"></div>
+        <div class="board-footer"><span id="status" role="status"></span><button id="undo" type="button" data-i18n="undo">↶ Undo Move</button></div>
       </section>
       <aside>
         <section class="card import">
-          <h2>Chess Position</h2>
-          <p>Choose a screenshot or photo of a chess diagram.</p>
-          <label class="upload" id="drop"><span aria-hidden="true">↑</span> Choose Image<input type="file" id="image" accept="image/*"></label>
-          <button id="edit" class="secondary" type="button">Set Up Position Manually</button>
+          <h2 data-i18n="position">Chess Position</h2>
+          <p data-i18n="chooseDiagram">Choose a screenshot or photo of a chess diagram.</p>
+          <label class="upload" id="drop"><span class="upload-icon" aria-hidden="true">↑</span> <span data-i18n="chooseImage">Choose Image</span><input type="file" id="image" accept="image/*"></label>
+          <button id="edit" class="secondary" type="button" data-i18n="manualSetup">Set Up Position Manually</button>
         </section>
         <section class="card game">
-          <h2>Game Mode</h2>
-          <label for="mode" class="field">Opponent</label>
-          <select id="mode"><option value="solo">Analyze Both Sides</option><option value="white">Play as White vs. Computer</option><option value="black">Play as Black vs. Computer</option></select>
-          <button id="reset" class="secondary" type="button">New Game</button>
+          <h2 data-i18n="gameMode">Game Mode</h2>
+          <label for="mode" class="field" data-i18n="opponent">Opponent</label>
+          <select id="mode">
+            <option value="solo" data-i18n="bothSides">Analyze Both Sides</option>
+            <option value="white" data-i18n="playWhite">Play as White vs. Computer</option>
+            <option value="black" data-i18n="playBlack">Play as Black vs. Computer</option>
+          </select>
+          <button id="reset" class="secondary" type="button" data-i18n="newGame">New Game</button>
         </section>
         <section class="card history">
-          <h2>Moves</h2><p id="no-moves">No moves yet.</p><ol id="moves"></ol>
+          <h2 data-i18n="moves">Moves</h2><p id="no-moves" data-i18n="noMoves">No moves yet.</p><ol id="moves"></ol>
         </section>
       </aside>
     </div>
   </main>
   <dialog id="setup" aria-labelledby="setup-title">
     <form id="setup-form">
-      <header class="dialog-head"><h2 id="setup-title">Set Up Position</h2><button type="button" class="close" aria-label="Close">×</button></header>
+      <header class="dialog-head"><h2 id="setup-title" data-i18n="setupTitle">Set Up Position</h2><button type="button" class="close" aria-label="Close" data-i18n-label="close">×</button></header>
       <div class="setup-layout">
         <section id="source" hidden>
-          <p>If the grid is misaligned, mark the top-left and bottom-right corners of the board.</p>
-          <canvas id="preview" aria-label="Source image with chessboard grid"></canvas>
-          <div class="source-actions"><label><input id="source-flip" type="checkbox"> Black at Bottom</label><button id="scan" type="button">Scan Image</button></div>
+          <p data-i18n="cropHint">If the grid is misaligned, mark the top-left and bottom-right corners of the board.</p>
+          <canvas id="preview" aria-label="Source image with chessboard grid" data-i18n-label="sourceImage"></canvas>
+          <div class="source-actions"><label><input id="source-flip" type="checkbox"> <span data-i18n="blackAtBottom">Black at Bottom</span></label><button id="scan" type="button" data-i18n="scan">Scan Image</button></div>
         </section>
         <section>
-          <p id="scan-status" role="status">Choose a piece and select a square.</p>
-          <div id="setup-board" class="board" aria-label="Position editor board"></div>
-          <div id="palette" aria-label="Piece palette">
-            <div id="white-pieces" role="group" aria-label="White pieces"></div>
-            <div id="black-pieces" role="group" aria-label="Black pieces"></div>
-            <button id="erase" type="button" aria-pressed="false">Remove Piece</button>
+          <p id="scan-status" role="status" data-i18n="placePiece">Choose a piece and select a square.</p>
+          <div id="setup-board" class="board" aria-label="Position editor board" data-i18n-label="editorBoard"></div>
+          <div id="palette" aria-label="Piece palette" data-i18n-label="palette">
+            <div id="white-pieces" role="group" aria-label="White pieces" data-i18n-label="whitePieces"></div>
+            <div id="black-pieces" role="group" aria-label="Black pieces" data-i18n-label="blackPieces"></div>
+            <button id="erase" type="button" aria-pressed="false" data-i18n="removePiece">Remove Piece</button>
           </div>
           <div class="setup-actions">
-            <label for="turn">Side to Move</label><select id="turn"><option value="w">White</option><option value="b">Black</option></select>
-            <button id="copy-current" type="button">Use Current Position</button>
-            <button id="clear" type="button">Clear Board</button>
+            <label for="turn" data-i18n="sideToMove">Side to Move</label><select id="turn"><option value="w" data-i18n="white">White</option><option value="b" data-i18n="black">Black</option></select>
+            <button id="copy-current" type="button" data-i18n="useCurrent">Use Current Position</button>
+            <button id="clear" type="button" data-i18n="clearBoard">Clear Board</button>
           </div>
         </section>
       </div>
-      <details><summary>Position in FEN</summary><div class="fen-row"><input id="fen" type="text" aria-label="Position in FEN" spellcheck="false"><button id="apply-fen" type="button">Apply</button></div></details>
+      <details><summary data-i18n="fen">Position in FEN</summary><div class="fen-row"><input id="fen" type="text" aria-label="Position in FEN" data-i18n-label="fen" spellcheck="false"><button id="apply-fen" type="button" data-i18n="apply">Apply</button></div></details>
       <p id="setup-error" class="error" role="alert"></p>
-      <button class="primary" type="submit">Play This Position</button>
+      <button class="primary" type="submit" data-i18n="playPosition">Play This Position</button>
     </form>
   </dialog>
-  <dialog id="promotion"><h2>Pawn Promotion</h2><div id="promotion-options"></div><button type="button" class="close">Cancel</button></dialog>
+  <dialog id="promotion" aria-labelledby="promotion-title"><h2 id="promotion-title" data-i18n="promotion">Pawn Promotion</h2><div id="promotion-options"></div><button type="button" class="close" data-i18n="cancel">Cancel</button></dialog>
 </body>
 </html>
