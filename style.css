@@ -17,6 +17,13 @@ button:disabled{opacity:.42;cursor:default}
 .tag{color:var(--muted);font-size:13px}
 main{max-width:1168px;margin:auto;padding:37px 24px 48px}
 .intro{margin-bottom:27px}
+.intro-actions,.tutorial-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.intro-actions{justify-content:space-between}
+#tutorial-open{white-space:nowrap;font-size:14px}
+#tutorial-open span[aria-hidden]{color:var(--accent)}
+.tutorial-actions{margin:12px 0;color:var(--muted);font-size:14px}
+.tutorial-actions a{margin-left:auto;color:var(--accent)}
+#tutorial-video{display:block;width:100%;max-height:calc(94vh - 130px);aspect-ratio:16/10;background:#141611;border-radius:8px}
 .intro h1{font:500 clamp(49px,7vw,78px)/.98 Georgia,serif;letter-spacing:-.055em;margin:0 0 13px}
 p{color:var(--muted);margin:0;line-height:1.5}
 .workspace{display:grid;grid-template-columns:minmax(0,640px) minmax(285px,1fr);align-items:start;gap:22px}

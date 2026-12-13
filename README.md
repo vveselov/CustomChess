@@ -4,6 +4,8 @@
 
 Use the language selector in the header to switch between **English** and **Русский**. The board and move history stay in place, and your browser remembers the choice.
 
+Open **Video Guide** for a walkthrough of image import, manual setup, computer play, and sharing. The player offers English and Russian narration with matching captions.
+
 ## Manual position setup
 
 Select **Set Up Position Manually** to open an empty board. Choose a white or black piece from the palette and select a square. **Use Current Position** copies the position from the current game. To clear a square, choose **Remove Piece**, right-click the square, or press **Delete** while it has focus. Choose the side to move and select **Play This Position**.

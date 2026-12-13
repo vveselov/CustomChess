@@ -3,6 +3,8 @@ const board = $('board');
 const setup = $('setup');
 const promotion = $('promotion');
 const share = $('share');
+const tutorial = $('tutorial');
+const tutorialVideo = $('tutorial-video');
 const emptyPosition = '8/8/8/8/8/8/8/8 w - - 0 1';
 const languageKey = 'customchess.language';
 const positionHash = '#fen=';
@@ -459,7 +461,7 @@ function loadSharedPosition() {
     setLocalizedText('link-error','invalidLink');
     return false;
   }
-  for (const dialog of [share,promotion,setup]) if (dialog.open) dialog.close();
+  for (const dialog of [tutorial,share,promotion,setup]) if (dialog.open) dialog.close();
   $('mode').value = 'solo';
   start(next,'shared');
   return true;
@@ -489,6 +491,28 @@ $('copy-link').addEventListener('click', async () => {
   setLocalizedText('share-status',message);
 });
 share.querySelector('.close').addEventListener('click', () => share.close());
+
+function setTutorialLanguage(value) {
+  const file = 'media/tutorial-' + value + '.mp4';
+  $('tutorial-language').value = value;
+  if (tutorialVideo.getAttribute('src') === file) return;
+  tutorialVideo.src = file;
+  $('tutorial-file').href = file;
+  const captions = document.createElement('track');
+  captions.kind = 'captions';
+  captions.src = 'media/tutorial-' + value + '.vtt';
+  captions.srclang = value;
+  captions.label = value === 'ru' ? 'Русский' : 'English';
+  tutorialVideo.replaceChildren(captions);
+}
+
+$('tutorial-open').addEventListener('click', () => {
+  setTutorialLanguage(language);
+  tutorial.showModal();
+});
+$('tutorial-language').addEventListener('change', event => setTutorialLanguage(event.target.value));
+tutorial.querySelector('.close').addEventListener('click', () => tutorial.close());
+tutorial.addEventListener('close', () => tutorialVideo.pause());
 window.addEventListener('hashchange',loadSharedPosition);
 setup.querySelector('.close').addEventListener('click', () => setup.close());
 setup.addEventListener('close', runComputer);

@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#171916">
   <title data-i18n="pageTitle">64 Squares | Chess</title>
   <link rel="canonical" href="https://vveselov.github.io/CustomChess/">
-  <link rel="stylesheet" href="style.css?v=pieces">
+  <link rel="stylesheet" href="style.css?v=tutorial">
   <script defer src="chess.js"></script>
   <script defer src="pieces.js"></script>
   <script defer src="vision.js?v=pieces"></script>
-  <script defer src="i18n.js"></script>
-  <script defer src="app.js?v=pieces"></script>
+  <script defer src="i18n.js?v=tutorial"></script>
+  <script defer src="app.js?v=tutorial"></script>
 </head>
 <body>
   <header class="top">
@@ -25,7 +25,13 @@
     </div>
   </header>
   <main>
-    <section class="intro"><h1><span data-i18n="chess">Chess</span><span class="accent">.</span></h1><p data-i18n="intro">Import a puzzle from an image, set up a position, or start a new game.</p></section>
+    <section class="intro">
+      <h1><span data-i18n="chess">Chess</span><span class="accent">.</span></h1>
+      <div class="intro-actions">
+        <p data-i18n="intro">Import a puzzle from an image, set up a position, or start a new game.</p>
+        <button id="tutorial-open" type="button"><span aria-hidden="true">▶</span> <span data-i18n="tutorial">Video Guide</span></button>
+      </div>
+    </section>
     <div class="workspace">
       <section class="board-panel" aria-label="Game board" data-i18n-label="gameBoard">
         <div class="board-header">
@@ -102,6 +108,21 @@
       <button id="copy-link" type="button" class="primary" data-i18n="copyLink">Copy Link</button>
     </div>
     <p id="share-status" role="status"></p>
+  </dialog>
+  <dialog id="tutorial" aria-labelledby="tutorial-title">
+    <header class="dialog-head">
+      <h2 id="tutorial-title" data-i18n="tutorial">Video Guide</h2>
+      <button type="button" class="close" aria-label="Close" data-i18n-label="close">×</button>
+    </header>
+    <div class="tutorial-actions">
+      <label for="tutorial-language" data-i18n="videoLanguage">Video Language</label>
+      <select id="tutorial-language">
+        <option value="en" lang="en">English</option>
+        <option value="ru" lang="ru">Русский</option>
+      </select>
+      <a id="tutorial-file" data-i18n="openVideo">Open MP4</a>
+    </div>
+    <video id="tutorial-video" controls playsinline preload="metadata" aria-labelledby="tutorial-title"></video>
   </dialog>
 </body>
 </html>
