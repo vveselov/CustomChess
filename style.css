@@ -41,9 +41,8 @@ h2{font-size:17px;font-weight:650;margin:0}
 .square:focus-visible{outline-offset:-3px;z-index:1}
 .square.target::after{content:"";width:25%;aspect-ratio:1;border-radius:50%;background:#242a2355;position:absolute}
 .square.target.occupied::after{width:93%;border:4px solid #242a2366;background:none}
-.piece{font:normal 10.6cqw/1 "Segoe UI Symbol","DejaVu Sans",serif;grid-area:1/1;pointer-events:none}
-.piece.white{color:#fff6df;-webkit-text-stroke:1px #312c22;paint-order:stroke fill;text-shadow:0 2px 2px #2a251b80}
-.piece.black{color:#252a22;text-shadow:0 1px 1px #fff2c555}
+.piece{display:block;pointer-events:none}
+.square .piece{width:92%;height:92%;min-width:0;min-height:0;object-fit:contain}
 .coord{position:absolute;font-size:clamp(8px,2.1cqw,12px);font-weight:750;pointer-events:none}
 .file{right:4px;bottom:1px}.rank{left:4px;top:1px}
 aside{display:grid;gap:14px}
@@ -69,10 +68,8 @@ dialog::backdrop{background:#0b0d0acc}
 .source-actions,.setup-actions,.fen-row{margin-top:8px;flex-wrap:wrap}
 #palette{display:grid;gap:5px;margin:8px 0}
 #palette [role=group]{display:flex;flex-wrap:wrap;gap:5px}
-#palette [role=group] button,#promotion-options button{font-family:"Segoe UI Symbol",sans-serif;font-size:23px;padding:2px 8px}
-#palette [role=group] button{background:var(--light)}
-#white-pieces button{color:#fff6df;-webkit-text-stroke:1px #312c22}
-#black-pieces button{color:#252a22}
+#palette [role=group] button,#promotion-options button{padding:3px;background:var(--light)}
+#palette .piece,#promotion-options .piece{width:30px;height:30px}
 #palette button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
 #erase{justify-self:start}
 #promotion-options{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}

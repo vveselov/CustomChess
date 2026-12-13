@@ -195,6 +195,17 @@
   let templates;
   function buildTemplates() {
     templates = [];
+    const boardStyle = getComputedStyle(document.documentElement);
+    for (const squareColor of ['--light','--dark']) {
+      const background = boardStyle.getPropertyValue(squareColor).trim();
+      for (const side of [1,-1]) for (let type = 1; type <= 6; type++) {
+        ctx.fillStyle = background;
+        ctx.fillRect(0,0,size,size);
+        ChessPieces.draw(ctx,side*type,2,2,size-4);
+        const features = shape(ctx.getImageData(0,0,size,size).data);
+        if (features) templates.push({...features,piece:side*type});
+      }
+    }
     for (const font of ['Segoe UI Symbol','DejaVu Sans','Arial Unicode MS','Noto Sans Symbols 2']) {
       for (let type = 1; type <= 6; type++) for (const variant of [glyphs, outlines]) {
         for (const side of [1,-1]) {
@@ -284,5 +295,5 @@
     return {x:(width-side)/2,y:(height-side)/2,w:side,h:side};
   }
 
-  window.ChessVision = {glyphs,recognize,initialBox};
+  window.ChessVision = {recognize,initialBox};
 })();

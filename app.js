@@ -4,7 +4,6 @@ const setup = $('setup');
 const promotion = $('promotion');
 const share = $('share');
 const emptyPosition = '8/8/8/8/8/8/8/8 w - - 0 1';
-const {glyphs} = ChessVision;
 const languageKey = 'customchess.language';
 const positionHash = '#fen=';
 let language = 'en';
@@ -78,13 +77,7 @@ function renderBoard(container, p, reverse, onSquare, editing = false) {
     ]) if (condition) button.classList.add(className);
     labelSquare(button,square,p,editing);
     button.tabIndex = square === Number(focused) || (!keepFocus && i === 0) ? 0 : -1;
-    if (value) {
-      const piece = document.createElement('span');
-      piece.className = 'piece ' + (value > 0 ? 'white' : 'black');
-      piece.textContent = glyphs[Math.abs(value)];
-      piece.setAttribute('aria-hidden','true');
-      button.append(piece);
-    }
+    if (value) button.append(ChessPieces.image(value));
     for (const [condition, type, letter] of [[i >= 56,'file',0],[i%8 === 0,'rank',1]]) {
       if (!condition) continue;
       const span = document.createElement('span');
@@ -190,8 +183,9 @@ function chooseSquare(square) {
     options.replaceChildren(...choices.map(m => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = glyphs[m.promotion];
-      button.dataset.labeledPiece = position.side*m.promotion;
+      const piece = position.side*m.promotion;
+      button.append(ChessPieces.image(piece));
+      button.dataset.labeledPiece = piece;
       labelPieceButton(button);
       button.addEventListener('click', () => {
         if (!promotionMoves.includes(m)) return;
@@ -270,7 +264,7 @@ for (const side of [1,-1]) {
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.piece = value;
-    button.textContent = glyphs[type];
+    button.append(ChessPieces.image(value));
     button.dataset.labeledPiece = value;
     button.addEventListener('click', () => selectPiece(value));
     $(side > 0 ? 'white-pieces' : 'black-pieces').append(button);
