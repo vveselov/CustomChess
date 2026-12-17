@@ -276,7 +276,11 @@
     const outlined = cells.flatMap(cell => cell.outline ? [cell.outline] : []);
     const strong = outlined.filter(match => match.strong);
     const types = new Set(strong.map(match => Math.abs(match.piece)));
-    const useOutlines = types.size >= 3 && strong.length >= outlined.length*.65;
+    // Sparse endgames can have just two piece types. Require both kings
+    // and unanimous strong matches before relaxing the diversity check.
+    const endgame = strong.length === outlined.length &&
+      [6,-6].every(king => strong.filter(match => match.piece === king).length === 1);
+    const useOutlines = endgame || (types.size >= 3 && strong.length >= outlined.length*.65);
     const board = Array(64).fill(0), uncertain = [];
     cells.forEach(({outline,glyph},i) => {
       const match = useOutlines ? outline : glyph && classify(glyph);
@@ -292,7 +296,47 @@
   function initialBox(image) {
     const {width,height} = image;
     const side = Math.min(width,height);
-    return {x:(width-side)/2,y:(height-side)/2,w:side,h:side};
+    const box = {x:(width-side)/2,y:(height-side)/2,w:side,h:side};
+
+    // Locate the seven internal grid lines on each axis. Long, repeated
+    // edges distinguish the board from labels and individual pieces.
+    const n = 384;
+    const sample = document.createElement('canvas');
+    sample.width = sample.height = n;
+    const context = sample.getContext('2d');
+    context.drawImage(image,box.x,box.y,side,side,0,0,n,n);
+    const pixels = context.getImageData(0,0,n,n).data;
+    function grid(stride,cross) {
+      const edges = new Float32Array(n);
+      for (let i = 1; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          const k = 4*(i*stride+j*cross)+1;
+          edges[i] += Math.min(80,Math.abs(pixels[k]-pixels[k-4*stride]))/n;
+        }
+      }
+      let best = 0, result;
+      for (let length = n; length >= .75*n; length--) {
+        for (let start = 0; start <= n-length; start++) {
+          let score = 0, hits = 0;
+          for (let line = 1; line <= 7; line++) {
+            const point = start+line*length/8;
+            const i = Math.floor(point);
+            const edge = edges[i]+(point-i)*(edges[i+1]-edges[i]);
+            score += edge;
+            if (edge > 12) hits++;
+          }
+          if (hits >= 6 && score > best) {
+            best = score;
+            result = {start,length};
+          }
+        }
+      }
+      return result;
+    }
+    const x = grid(1,n), y = grid(n,1);
+    if (!x || !y || Math.abs(x.length-y.length) > 4) return box;
+    const scale = side/n;
+    return {x:box.x+x.start*scale,y:box.y+y.start*scale,w:x.length*scale,h:y.length*scale};
   }
 
   window.ChessVision = {recognize,initialBox};
