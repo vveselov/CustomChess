@@ -149,6 +149,8 @@ function refresh() {
   result = Chess.status(position,moves,history.map(entry => entry.key));
   renderStatus();
   $('undo').disabled = !history.length;
+  $('copy-moves').disabled = !history.length;
+  setLocalizedText('moves-status');
   renderBoard(board,position,flipped,chooseSquare);
   const list = $('moves');
   list.replaceChildren();
@@ -167,6 +169,25 @@ function refresh() {
   $('no-moves').hidden = Boolean(history.length);
   list.scrollTop = list.scrollHeight;
 }
+
+function moveText() {
+  return history.map(({position,label},i) => {
+    if (position.side === 1) return position.full + '. ' + label;
+    return i === 0 ? position.full + '... ' + label : label;
+  }).join(' ');
+}
+
+$('copy-moves').addEventListener('click', async () => {
+  const text = moveText();
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    window.prompt(localText('copyMoves'),text);
+    return;
+  }
+  if (text === moveText()) setLocalizedText('moves-status','movesCopied');
+});
 
 function commit(move) {
   history.push({position, move, key:Chess.key(position,moves), label:Chess.notation(position,move,moves)});

@@ -63,6 +63,10 @@ aside{display:grid;gap:14px}
 .upload:focus-within,.upload.drag{outline:2px solid var(--accent);outline-offset:3px}
 .field{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 .game select,.secondary{width:100%}.secondary{margin-top:10px}
+.moves-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.moves-header h2{margin:0}
+#copy-moves{font-size:13px;padding:6px 10px}
+#moves-status:not(:empty){color:var(--accent);font-size:13px;margin-bottom:6px}
 .history ol{margin:0;padding-left:23px;max-height:170px;overflow:auto;font-variant-numeric:tabular-nums}
 .history li{padding:4px 0}.history li span{display:inline-block;min-width:70px}
 dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(94vw,840px);max-height:94vh}

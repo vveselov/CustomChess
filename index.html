@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#171916">
   <title data-i18n="pageTitle">64 Squares | Chess</title>
   <link rel="canonical" href="https://vveselov.github.io/CustomChess/">
-  <link rel="stylesheet" href="style.css?v=last-move">
+  <link rel="stylesheet" href="style.css?v=copy-moves">
   <script defer src="chess.js"></script>
   <script defer src="pieces.js"></script>
   <script defer src="vision.js?v=grid"></script>
-  <script defer src="i18n.js?v=tutorial"></script>
-  <script defer src="app.js?v=tutorial"></script>
+  <script defer src="i18n.js?v=copy-moves"></script>
+  <script defer src="app.js?v=copy-moves"></script>
 </head>
 <body>
   <header class="top">
@@ -63,7 +63,12 @@
           <button id="reset" class="secondary" type="button" data-i18n="newGame">New Game</button>
         </section>
         <section class="card history">
-          <h2 data-i18n="moves">Moves</h2><p id="no-moves" data-i18n="noMoves">No moves yet.</p><ol id="moves"></ol>
+          <div class="moves-header">
+            <h2 data-i18n="moves">Moves</h2>
+            <button type="button" id="copy-moves" data-i18n="copyMoves" disabled>Copy moves</button>
+          </div>
+          <div id="moves-status" role="status"></div>
+          <p id="no-moves" data-i18n="noMoves">No moves yet.</p><ol id="moves"></ol>
         </section>
       </aside>
     </div>
